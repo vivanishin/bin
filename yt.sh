@@ -23,11 +23,13 @@ maybe_add_proxy()
 cmd=(yt-dlp --cookies-from-browser chromium:~/.local/share/qutebrowser)
 proxy=(--proxy socks://127.0.0.1:1080)
 
+output_template='%(alt_title,title)s [%(id)s].%(ext)s'
+output_set=false
 ignore_output=true
 while [ $# -gt 0 ]; do
     case "$1" in
         --sport|-s|--playlist)
-            cmd+=(-o "%(playlist_index)s:%(title)s.%(ext)s")
+            output_template='%(playlist_index)s:%(alt_title,title)s.%(ext)s'
             ;;
         --proxy|-p)
             cmd+=("${proxy[@]}")
@@ -48,8 +50,13 @@ while [ $# -gt 0 ]; do
             esac
             shift
             ;;
-        --use-extractors|--output)
+        --use-extractors)
             cmd+=("$1" "$2")
+            shift
+            ;;
+        --output)
+            cmd+=("$1" "$2")
+            output_set=true
             shift
             ;;
         -*)
@@ -62,6 +69,8 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
+
+$output_set || cmd+=(-o "$output_template")
 
 if $ignore_output; then
    "${cmd[@]}" &>/dev/null
