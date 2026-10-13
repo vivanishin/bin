@@ -1,0 +1,1 @@
+/mnt/co/notes/planning/osl/osl.sh
