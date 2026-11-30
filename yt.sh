@@ -21,6 +21,10 @@ maybe_add_proxy()
 }
 
 cmd=(yt-dlp --cookies-from-browser chromium:~/.local/share/qutebrowser)
+plugin_dir=~/.priv/yt-dlp-plugins
+if [ -d "$plugin_dir" ]; then
+    cmd+=(--plugin-dirs "$plugin_dir")
+fi
 proxy=(--proxy socks://127.0.0.1:1080)
 
 output_template='%(alt_title,title)s [%(id)s].%(ext)s'
