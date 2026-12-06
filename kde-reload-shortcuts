@@ -4,6 +4,8 @@
 Requires kreadconfig6, python-dbus and python-pyqt6. Run inside the KDE session.
 Use 'none' to unbind an action; absent entries and unregistered actions are left
 alone. KDE may rewrite the config when saving the applied bindings.
+After applying bindings, ask a running KWin to load its enabled scripts.
+With --dry-run, no scripts are loaded.
 """
 
 import argparse
@@ -94,6 +96,12 @@ def main():
         if not args.dry_run:
             accel.setForeignShortcutKeys(action_id, dbus_keys(desired))
     print(f"{len(changes)} shortcut(s) {'would change' if args.dry_run else 'updated'}.")
+    if not args.dry_run and bus.name_has_owner("org.kde.KWin"):
+        dbus.Interface(
+            bus.get_object("org.kde.KWin", "/Scripting"),
+            "org.kde.kwin.Scripting",
+        ).start()
+        print("KWin script loading requested.")
 
 
 if __name__ == "__main__":
